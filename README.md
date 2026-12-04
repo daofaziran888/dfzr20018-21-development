@@ -75,3 +75,24 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 可提库存筛选与预核回执
+
+仓储管理新增"按样本筛选可提库存"入口，采购员用可分页的候选提货凭据定位仓储批次并直接提交所选实物：
+
+- **按实际覆盖判断**：批次的检测报告样本必须属于本批覆盖样本；同品种、同标准而样本不同的报告不能借给别批。
+- **结果快照**：每次筛选生成一份快照（结果依据），`GET /api/pickup/searches/{id}/candidates?page=&size=` 跨页共用同一次结果；之后补齐数据的批次只出现在新筛选里。
+- **预核回执**：`POST /api/pickup/searches/{id}/selections` 提交所选实物后签发，仅绑定同一采购单和所选实际数量；重复采购确认返回原回执，不增加第二份提货量。
+- **下达消费**：采购订单下达时校验回执有效并消费候选提货凭据，订单留下"A 批下达时仍可使用"的回执证据。
+- **样本更正**：质检在质量检测页更正样本后，覆盖该样本的凭据失效、回执解除，解除通知先在途；送达采购工作台（采购订单页接收）后该笔留待重新核验。
+- **重开旧候选**：`GET /api/pickup/searches/{id}/reopen` 保留原选凭据并逐项说明失效项目，不会悄悄指向下一批；其他批次只有经"另选"（`POST /api/pickup/orders/{order}/reselections`）才会进入订单。
+
+专用接口位于 `app/routers/pickup.py`（前缀 `/api/pickup`），领域逻辑在 `app/services/pickup.py`，
+提货域文档（快照/凭据/回执/通知/更正）存于同一 SQLite 库的 `pickup_docs` 表。
+
+端到端校验（不依赖 pytest，直接用临时库跑通完整故事线）：
+
+```bash
+cd backend
+.venv/bin/python tests/test_pickup_flow.py
+```

@@ -11,7 +11,7 @@ class QualityTestService(BaseModuleService):
     MODULE = "quality_test"
     ENTITY = "检测报告"
     OPERATION_TERM = "提交检测"
-    LIST_FIELDS = ["检测项目", "检测标准", "检测结果", "检测日期", "登记编号", "负责人", "生效版本", "备注说明"]
+    LIST_FIELDS = ["检测项目", "检测标准", "检测结果", "样本编号", "检测日期", "登记编号", "负责人", "生效版本", "备注说明"]
     REQUIRED_FIELDS = ["检测项目", "检测标准", "检测结果"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"提交检测": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}

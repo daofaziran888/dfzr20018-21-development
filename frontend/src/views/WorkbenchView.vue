@@ -70,6 +70,8 @@
       </tbody>
     </table></div>
 
+    <component :is="modulePanel" v-if="modulePanel" @changed="reload" />
+
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
@@ -94,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, type Component } from 'vue'
 
 import {
   createEntry,
@@ -104,9 +106,21 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import PickupPanel from '@/views/PickupPanel.vue'
+import PurchaseVoucherPanel from '@/views/PurchaseVoucherPanel.vue'
+import SampleCorrectionPanel from '@/views/SampleCorrectionPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+
+// 模块专属扩展面板：仓储管理挂可提库存筛选，采购订单挂凭据回执，质量检测挂样本更正
+const MODULE_PANELS: Record<string, Component> = {
+  warehouse: PickupPanel,
+  purchase: PurchaseVoucherPanel,
+  quality_test: SampleCorrectionPanel,
+}
+const modulePanel = computed(() => MODULE_PANELS[props.moduleKey])
+
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')

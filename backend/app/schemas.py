@@ -29,3 +29,27 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+# ---------- 可提库存筛选与预核回执 ----------
+
+class PickupSearchPayload(BaseModel):
+    filters: dict[str, str] = Field(default_factory=dict)
+    size: int = Field(default=20, ge=1, le=200)
+
+
+class PickupSelectionPayload(BaseModel):
+    凭据编号: str
+    采购单号: str
+    申请数量: float
+
+
+class PickupReselectionPayload(BaseModel):
+    快照编号: str
+    凭据编号: str
+    申请数量: float
+
+
+class SampleCorrectionPayload(BaseModel):
+    更正说明: str = ""
+    负责人: str = "质检员"
